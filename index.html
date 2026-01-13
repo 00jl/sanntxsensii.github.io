@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SANTX SENSI • PRECISION</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,Helvetica,sans-serif;
+background:#040000;
+color:#fff;
+overflow:hidden;
+}
+
+/* FUNDO HACKER */
+.bg{
+position:fixed;inset:0;
+background:
+radial-gradient(circle at 15% 25%,rgba(255,0,0,.45),transparent 55%),
+radial-gradient(circle at 85% 75%,rgba(255,0,0,.25),transparent 55%);
+animation:bgmove 8s infinite alternate;
+z-index:-2;
+}
+@keyframes bgmove{
+from{background-position:0 0}
+to{background-position:100% 100%}
+}
+
+.scan{
+position:fixed;inset:0;
+background:linear-gradient(120deg,transparent 40%,rgba(255,0,0,.25),transparent 60%);
+animation:scan 2.5s infinite;
+z-index:-1;
+}
+@keyframes scan{50%{opacity:.9}}
+
+.center{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.card{
+width:100%;
+max-width:460px;
+background:rgba(0,0,0,.78);
+border:1px solid red;
+border-radius:18px;
+padding:22px;
+box-shadow:0 0 45px rgba(255,0,0,.45);
+text-align:center;
+animation:fade .6s ease;
+}
+@keyframes fade{
+from{opacity:0;transform:scale(.95)}
+to{opacity:1;transform:scale(1)}
+}
+
+h1{color:#ff1a1a;text-shadow:0 0 25px red;margin:6px 0}
+h2{color:#ff6a6a;margin:10px 0}
+
+input,button{
+width:100%;
+padding:14px;
+margin-top:12px;
+border-radius:14px;
+border:1px solid red;
+background:#0b0000;
+color:#fff;
+font-weight:bold;
+font-size:15px;
+}
+
+button{
+cursor:pointer;
+background:linear-gradient(90deg,#ff0000,#9b0000);
+box-shadow:0 0 22px rgba(255,0,0,.45);
+transition:.25s;
+}
+button:hover{
+transform:scale(1.05);
+filter:brightness(1.25);
+}
+
+.hidden{display:none}
+
+.notify{
+position:fixed;
+top:18px;
+left:50%;
+transform:translateX(-50%);
+background:#b00000;
+padding:12px 24px;
+border-radius:14px;
+box-shadow:0 0 30px red;
+display:none;
+z-index:10;
+font-weight:bold;
+}
+
+pre{
+text-align:left;
+background:#120000;
+padding:16px;
+border-radius:14px;
+border:1px solid red;
+margin-top:16px;
+white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="scan"></div>
+<div class="notify" id="notify"></div>
+
+<div class="center">
+
+<!-- LOGIN -->
+<div class="card" id="login">
+<h1>🔒 SANTX SENSI</h1>
+<h2>Acesso Seguro</h2>
+<input type="password" id="senha" placeholder="Senha de acesso">
+<button onclick="login()">ENTRAR</button>
+</div>
+
+<!-- PAINEL -->
+<div class="card hidden" id="panel">
+<h1>Painel Precision</h1>
+<p id="tempo"></p>
+<button onclick="abrirGerador()">GERADOR DE SENSI</button>
+<button onclick="abrirAim()">AIM PRECISION</button>
+<button onclick="window.open('https://discord.gg/santxsensi','_blank')">SUPORTE</button>
+<div id="content"></div>
+</div>
+
+</div>
+
+<script>
+/* CONFIG */
+const SENHA="Santx10";
+const DIAS=30;
+let modo="PRO";
+let sensi="";
+
+/* NOTIFY */
+function notify(t){
+const n=document.getElementById("notify");
+n.innerText=t;
+n.style.display="block";
+setTimeout(()=>n.style.display="none",2500);
+}
+
+/* 30 DIAS */
+function checkTime(){
+let start=localStorage.getItem("santx_start");
+if(!start){
+start=Date.now();
+localStorage.setItem("santx_start",start);
+}
+let fim=parseInt(start)+(DIAS*24*60*60*1000);
+let agora=Date.now();
+if(agora>fim){
+document.body.innerHTML="<h1 style='color:red;text-align:center;margin-top:40vh'>ACESSO EXPIRADO</h1>";
+}
+let rest=Math.max(0,fim-agora);
+let d=Math.floor(rest/86400000);
+document.getElementById("tempo").innerText="⏳ Dias restantes: "+d;
+}
+
+/* LOGIN */
+function login(){
+if(document.getElementById("senha").value!==SENHA){
+notify("Senha incorreta");
+return;
+}
+document.getElementById("login").classList.add("hidden");
+document.getElementById("panel").classList.remove("hidden");
+checkTime();
+notify("Acesso liberado");
+}
+
+/* GERADOR */
+function r(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+
+function abrirGerador(){
+document.getElementById("content").innerHTML=`
+<h2>ESCOLHA A SENSI</h2>
+<button onclick="gerar('ALTA')">SENSI ALTA</button>
+<button onclick="gerar('MEDIA')">SENSI MÉDIA</button>
+<button onclick="gerar('BAIXA')">SENSI BAIXA</button>
+`;
+}
+
+function gerar(t){
+let ff=t=="ALTA"?r(170,200):t=="MEDIA"?r(135,165):r(90,120);
+let p=t=="ALTA"?r(150,180):t=="MEDIA"?r(120,145):r(80,110);
+let x2=t=="ALTA"?r(160,190):t=="MEDIA"?r(130,155):r(90,120);
+let x4=t=="ALTA"?r(170,200):t=="MEDIA"?r(140,165):r(100,130);
+
+sensi=`
+🎯 SENSI GERADA COM PRECISION
+
+PERFIL: ${t}
+
+GERAL: ${ff}
+PONTO VERMELHO: ${p}
+MIRA 2X: ${x2}
+MIRA 4X: ${x4}
+
+iPHONE
+Tolerância: ${r(1,5)}
+Ciclos: ${r(4,10)}
+Rastreamento: ${r(40,90)}
+
+RESOLUTIONER
+LADOS: ${r(3000,6000)}
+CIMA: ${r(1200,4000)}
+`;
+
+document.getElementById("content").innerHTML=`
+<h2>SENSI GERADA COM PRECISION 🎯</h2>
+<pre>${sensi}</pre>
+<button onclick="navigator.clipboard.writeText(sensi);notify('Copiado')">COPIAR</button>
+`;
+notify("Sensi criada");
+}
+
+/* AIM */
+function abrirAim(){
+document.getElementById("content").innerHTML=`
+<h2>AIM PRECISION ATIVADO</h2>
+<button onclick="acao('Otimizando FPS...','FPS OTIMIZADO')">ATIVAR FPS BOOSTER</button>
+<button onclick="acao('Ajustando mira...','SENSI OTIMIZADA')">MELHORAR SENSI</button>
+<button onclick="acao('Corrigindo tela...','BUGS REMOVIDOS')">TIRAR BUGS DE TELA</button>
+`;
+}
+
+function acao(a,b){
+notify(a);
+setTimeout(()=>notify(b),2200);
+}
+</script>
+
+</body>
+</html>
